@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: LLM Inference Infrastructure
+Resources:
+  Cluster:
+    Type: AWS::ECS::Cluster
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: llm-inference
+      Cpu: '1024'
+      Memory: '2048'
+      ContainerDefinitions:
+        - Name: llm-app
+          Image: llm-inference:latest
+          PortMappings:
+            - ContainerPort: 8080
+  Service:
+    Type: AWS::ECS::Service
+    Properties:
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref TaskDefinition
+      DesiredCount: 2
+      ScalingConfiguration:
+        MinCapacity: 2
+        MaxCapacity: 10
